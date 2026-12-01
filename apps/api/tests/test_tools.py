@@ -84,7 +84,9 @@ async def test_owner_records_expenses_and_gets_a_summary(
     )
     await _say(client, queue, tenant, "gasté 12500,50 en insumos", mode="interno")
     llm.script(
-        fake.tool("registrar_movimiento", {"tipo": "ingreso", "monto": "40000", "categoria": "ventas"}),
+        fake.tool(
+            "registrar_movimiento", {"tipo": "ingreso", "monto": "40000", "categoria": "ventas"}
+        ),
         fake.text("Anotado."),
     )
     await _say(client, queue, tenant, "cobré 40000", mode="interno")

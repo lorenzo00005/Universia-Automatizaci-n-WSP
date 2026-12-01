@@ -52,6 +52,16 @@ class Settings(BaseSettings):
     agent_history_messages: int = 30
     approval_ttl_hours: int = 24
 
+    # Archivos (audios, comprobantes, PDFs). Sin endpoint se guardan en disco (media_dir).
+    s3_endpoint: str = ""
+    s3_access_key: str = ""
+    s3_secret_key: str = ""
+    s3_bucket: str = "universia"
+    media_dir: str = "media"
+    max_media_mb: int = 16
+    # Transcripción local con Whisper (faster-whisper). Vacío = no transcribe.
+    stt_model: str = "small"
+
     sentry_dsn: str = ""
     log_level: str = "INFO"
 

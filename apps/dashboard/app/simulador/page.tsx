@@ -12,6 +12,12 @@ import { cn } from "@/lib/utils";
 
 type Mode = "interno" | "cliente";
 
+const MEDIA_LABELS: Record<string, string> = {
+  image: "📷 Foto",
+  document: "📄 Archivo",
+  audio: "🎤 Audio",
+};
+
 export default function SimulatorPage() {
   const router = useRouter();
   const [me, setMe] = useState<Me | null>(null);
@@ -96,6 +102,26 @@ export default function SimulatorPage() {
       setText("");
     } catch (err) {
       setError(err instanceof Error ? err.message : "No se pudo mandar.");
+    }
+  }
+
+  async function sendFile(file: File) {
+    setError(null);
+    const form = new FormData();
+    form.append("file", file);
+    form.append("mode", mode);
+    form.append("phone", phone);
+    form.append("name", name);
+    form.append("text", text);
+    try {
+      const res = await api<{ conversation_id: string }>(`/tenants/${tenantId}/simulator/media`, {
+        method: "POST",
+        body: form,
+      });
+      setConversations((prev) => ({ ...prev, [key]: res.conversation_id }));
+      setText("");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "No se pudo mandar el archivo.");
     }
   }
 
@@ -185,7 +211,10 @@ export default function SimulatorPage() {
                     : "border border-border bg-background",
                 )}
               >
-                {m.body || <em className="opacity-70">[{m.kind}]</em>}
+                {m.kind in MEDIA_LABELS && (
+                  <span className="block text-xs opacity-80">{MEDIA_LABELS[m.kind]}</span>
+                )}
+                {m.body}
                 {m.direction === "out" && m.sender === "user" && (
                   <span className="mt-1 block text-xs opacity-60">Respondió una persona</span>
                 )}
@@ -223,6 +252,22 @@ export default function SimulatorPage() {
           <div ref={bottom} />
         </div>
         <form onSubmit={onSubmit} className="flex gap-2 border-t border-border p-3">
+          <label
+            className="flex h-10 cursor-pointer items-center rounded-md border border-border px-3 text-sm"
+            title="Mandar foto, PDF o audio"
+          >
+            📎
+            <input
+              type="file"
+              accept="image/*,application/pdf,audio/*"
+              className="hidden"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (file) void sendFile(file);
+                e.target.value = "";
+              }}
+            />
+          </label>
           <Input value={text} onChange={(e) => setText(e.target.value)} placeholder="Escribí un mensaje" />
           <Button type="submit">Enviar</Button>
         </form>

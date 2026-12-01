@@ -10,3 +10,4 @@ node_modules/
 .next/
 .DS_Store
 *.tsbuildinfo
+apps/api/media/

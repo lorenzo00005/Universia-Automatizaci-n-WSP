@@ -20,6 +20,13 @@ dependencies = [
   "structlog>=24.1",
   "sentry-sdk[fastapi]>=2.5",
   "anthropic>=2.16,<3",
+  "boto3>=1.44.17",
+  "python-multipart>=0.0.34",
+]
+
+[project.optional-dependencies]
+stt = [
+    "faster-whisper>=1.2.1",
 ]
 
 [dependency-groups]
@@ -57,7 +64,7 @@ plugins = ["pydantic.mypy"]
 exclude = ["alembic/"]
 
 [[tool.mypy.overrides]]
-module = ["arq.*", "pgvector.*", "asyncpg.*"]
+module = ["arq.*", "pgvector.*", "asyncpg.*", "boto3.*", "faster_whisper.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

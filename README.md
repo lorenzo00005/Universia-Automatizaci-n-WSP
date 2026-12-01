@@ -6,8 +6,10 @@ agenda y las finanzas, aprende tareas recurrentes y, en los planes superiores, h
 videos, anuncios y la web del negocio.
 
 **Estado:** Fase 1 en curso. Ya están el canal de WhatsApp (listo para conectar a Meta), el
-simulador para probar todo en local y el asistente con Claude (atiende clientes, deriva a una
-persona y pide aprobación al dueño para precios y descuentos). Para que responda, cargá
+simulador para probar todo en local y el asistente con Claude: atiende clientes, da turnos,
+registra ingresos y gastos (también con la foto del comprobante), entiende audios y PDFs,
+guarda clientes y preguntas frecuentes, recuerda cosas, aprende tareas que repite solo, deriva
+a una persona y pide aprobación al dueño para precios y descuentos. Para que responda, cargá
 `ANTHROPIC_API_KEY` en el `.env`; sin clave, avisa y pasa la charla a una persona.
 
 ## Levantarlo en tu máquina
