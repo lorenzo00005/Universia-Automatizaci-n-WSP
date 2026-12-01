@@ -10,6 +10,7 @@
 <p align="center">
   <a href="#planes">Planes</a> ·
   <a href="#cómo-arrancás">Cómo arrancás</a> ·
+  <a href="#capturas-reales">Capturas reales</a> ·
   <a href="#el-panel">El panel</a> ·
   <a href="#para-desarrolladores">Para desarrolladores</a> ·
   <a href="#hoja-de-ruta">Hoja de ruta</a>
@@ -46,13 +47,48 @@ negocio, y vos le hablás al asistente como a cualquier contacto: con texto, aud
   <img src="docs/img/planes.png" alt="Planes Base USD 50, Pro USD 100 e Ilimitado USD 200" width="100%">
 </p>
 
-Los planes y sus límites se configuran en la base de datos, no en el código: cambiar un precio o
-el cupo de videos no requiere un deploy.
+Los planes y sus límites se configuran en la base de datos, no en el código: cambiar lo que
+incluye cada plan o el cupo de videos no requiere un deploy.
 
 ## Cómo arrancás
 
 <p align="center">
   <img src="docs/img/pasos.png" alt="Tres pasos: charlamos, lo configuramos y lo ajustamos con uso real" width="100%">
+</p>
+
+## Capturas reales
+
+Estas pantallas son del programa funcionando hoy en local (rama de la Fase 1, con el simulador).
+El asistente todavía contesta con un mensaje fijo: el agente con IA llega en el próximo paso de
+la Fase 1.
+
+**1. Entrás con tu email y te llega un link** (en local, a la bandeja de Mailpit).
+
+<p align="center">
+  <img src="docs/img/capturas/login.png" alt="Pantalla de login" width="48%">
+  <img src="docs/img/capturas/mailpit.png" alt="Mail con el link de acceso en Mailpit" width="48%">
+</p>
+
+**2. Ves tus negocios y tu rol.** El operador interno da de alta negocios desde el panel interno.
+
+<p align="center">
+  <img src="docs/img/capturas/inicio.png" alt="Inicio con los negocios del usuario" width="48%">
+  <img src="docs/img/capturas/admin.png" alt="Panel interno con la lista de negocios" width="48%">
+</p>
+
+**3. Probás WhatsApp sin Meta con el simulador.** Escribís como cliente a la línea del negocio o
+como alguien del equipo a la línea del asistente.
+
+<p align="center">
+  <img src="docs/img/capturas/simulador-cliente.png" alt="Simulador: un cliente escribe a la línea del negocio" width="100%">
+</p>
+
+**4. Tomás la conversación cuando querés.** Con "Tomar la conversación" el asistente deja de
+responder y la sigue una persona. Con "Devolver al asistente" vuelve a contestar él.
+
+<p align="center">
+  <img src="docs/img/capturas/simulador-handoff.png" alt="Simulador con la conversación tomada por una persona" width="48%">
+  <img src="docs/img/capturas/simulador-interno.png" alt="Simulador: el dueño le escribe al asistente" width="48%">
 </p>
 
 ## El panel
@@ -64,9 +100,9 @@ configurar el equipo.
   <img src="docs/img/panel.png" alt="Maqueta del panel con métricas, aprobaciones pendientes y últimas conversaciones" width="100%">
 </p>
 
-> Las imágenes de esta página son **maquetas de cómo se va a ver el producto**, con datos de
-> ejemplo. Hoy el panel tiene el login y el alta de negocios (Fase 0). Las conversaciones, las
-> métricas y las aprobaciones llegan en la Fase 1. Las fuentes de las maquetas están en
+> Las imágenes de arriba (portada, chats, planes y este panel) son **maquetas de cómo va a
+> quedar el producto**, con datos de ejemplo. Lo que ya funciona está en
+> [Capturas reales](#capturas-reales). Las fuentes de las maquetas están en
 > [docs/img/fuente/](docs/img/fuente/).
 
 ## Reglas que no se negocian
