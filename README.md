@@ -1,221 +1,188 @@
-# Universia Automatización WSP
+<p align="center">
+  <img src="docs/img/hero.png" alt="Universia: tu próximo empleado ya está en WhatsApp" width="100%">
+</p>
 
-[![CI](https://github.com/lorenzo00005/universia-automatizaci-n-wsp/actions/workflows/ci.yml/badge.svg)](https://github.com/lorenzo00005/universia-automatizaci-n-wsp/actions/workflows/ci.yml)
+<p align="center">
+  <b>Un asistente con IA que atiende a tus clientes, te ordena el día y aprende tu forma de trabajar.<br>
+  Todo desde el WhatsApp que ya usás.</b>
+</p>
 
-Un empleado IA para pymes que vive adentro de WhatsApp. El dueño y su equipo le escriben como a
-cualquier contacto (texto, audios, fotos, PDFs) y el asistente atiende a los clientes, ordena la
-agenda y las cuentas, aprende tareas que se repiten y, en los planes más altos, se encarga del
-contenido, los videos, los anuncios y la web del negocio.
+<p align="center">
+  <a href="#planes">Planes</a> ·
+  <a href="#cómo-arrancás">Cómo arrancás</a> ·
+  <a href="#el-panel">El panel</a> ·
+  <a href="#para-desarrolladores">Para desarrolladores</a> ·
+  <a href="#hoja-de-ruta">Hoja de ruta</a>
+</p>
 
-> **Estado actual:** Fase 0 (Fundaciones) terminada. Hay monorepo, base multi-tenant con
-> aislamiento por RLS, login del panel por magic link, worker, n8n y CI. WhatsApp y el agente
-> llegan en la Fase 1.
->
-> **Alcance por ahora:** solo prueba local con Docker. No hace falta dominio, VPS ni cuenta de
-> Meta: para probar conversaciones se va a usar un simulador de WhatsApp (Fase 1).
+<p align="center">
+  <a href="https://github.com/lorenzo00005/universia-automatizaci-n-wsp/actions/workflows/ci.yml"><img src="https://github.com/lorenzo00005/universia-automatizaci-n-wsp/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <img src="https://img.shields.io/badge/estado-Fase%201%20en%20curso-3ee0a1" alt="Estado">
+</p>
 
-## Índice
+---
 
-- [Qué hace](#qué-hace)
-- [Planes](#planes)
-- [Stack](#stack)
-- [Levantarlo en tu máquina](#levantarlo-en-tu-máquina)
-- [Comandos útiles](#comandos-útiles)
-- [Tests y calidad](#tests-y-calidad)
-- [Estructura del repo](#estructura-del-repo)
-- [Reglas del producto](#reglas-del-producto)
-- [Hoja de ruta](#hoja-de-ruta)
-- [Documentación](#documentación)
+## Así se ve en WhatsApp
 
-## Qué hace
+No hay que instalar nada ni aprender un sistema nuevo. Tus clientes le escriben al número del
+negocio, y vos le hablás al asistente como a cualquier contacto: con texto, audios, fotos o PDFs.
 
-- **Atiende a los clientes** por WhatsApp: responde preguntas con la info del negocio, da turnos,
-  informa horarios y deriva a una persona cuando hace falta.
-- **Es el asistente del dueño:** agenda, gastos e ingresos, recordatorios y resúmenes, todo
-  pidiéndolo por chat o por audio.
-- **Aprende tareas:** lo que el dueño le explica una vez queda guardado como receta y se puede
-  programar.
-- **Se conecta con otras herramientas** (Google Calendar, Sheets y lo que se arme en n8n).
-- **En los planes Pro e Ilimitado:** edita videos, arma y publica contenido en redes, contesta
-  comentarios y DMs, gestiona anuncios y mantiene la web del negocio, todo desde WhatsApp.
+<p align="center">
+  <img src="docs/img/trio.png" alt="Tres conversaciones de ejemplo: un cliente pide turno, el dueño carga un gasto por foto y aprueba un descuento" width="100%">
+</p>
+
+| | Qué hace por vos |
+| --- | --- |
+| 💬 **Atención 360°** | Responde preguntas con la info de tu negocio, da y reprograma turnos, y te deriva lo que no sabe. |
+| 📅 **Agenda** | Te arma el día, te recuerda lo importante y se sincroniza con Google Calendar. |
+| 🧾 **Finanzas** | Le mandás la foto del ticket o un audio y lo anota. Te dice cómo venís en el mes. |
+| 🔁 **Tareas que aprende** | Le explicás algo una vez ("todos los lunes mandame el resumen") y lo hace solo. |
+| 👥 **Tu equipo** | Todos usan el mismo asistente y cada uno ve solo lo que le toca. |
+| ✅ **Vos aprobás** | Precios, descuentos, gastos y publicaciones no salen sin tu OK. |
 
 ## Planes
 
-Los planes y sus límites viven en la base de datos (`plans`, `plan_features`), no en el código.
-Un servicio de entitlements decide qué puede usar cada negocio, así que cambiar un precio o un
-límite no requiere tocar código.
+<p align="center">
+  <img src="docs/img/planes.png" alt="Planes Base USD 50, Pro USD 100 e Ilimitado USD 200" width="100%">
+</p>
 
-| Plan | USD/mes | Incluye |
-| --- | --- | --- |
-| **Base** | 50 | Atención 360° por WhatsApp, asistente personal (agenda y finanzas), integraciones |
-| **Pro** | 100 | Todo lo de Base + 5 videos por semana (hasta 2 min), contenido y publicación en redes, respuesta a comentarios y DMs, anuncios, web editable por WhatsApp |
-| **Ilimitado** | 200 | Todo lo de Pro, sin límite semanal de videos (con un uso razonable configurable) |
+Los planes y sus límites se configuran en la base de datos, no en el código: cambiar un precio o
+el cupo de videos no requiere un deploy.
 
-Cobro previsto: Mercado Pago en pesos y Stripe en dólares (Fase 2).
+## Cómo arrancás
 
-## Stack
+<p align="center">
+  <img src="docs/img/pasos.png" alt="Tres pasos: charlamos, lo configuramos y lo ajustamos con uso real" width="100%">
+</p>
 
-| Pieza | Tecnología |
-| --- | --- |
-| API | FastAPI, SQLAlchemy 2, Alembic (Python 3.12, `uv`) |
-| Base de datos | Postgres 16 + pgvector, con Row Level Security por negocio |
-| Cola y jobs | Redis + worker con arq |
-| Panel | Next.js (App Router) + Tailwind (`pnpm`) |
-| Integraciones | n8n self-hosted |
-| Archivos | S3 compatible: SeaweedFS en local, Cloudflare R2 en producción |
-| Proxy y HTTPS | Caddy |
-| Mails en desarrollo | Mailpit |
-| WhatsApp | WhatsApp Cloud API oficial (Fase 1) |
-| IA | Claude con tool use: Sonnet para el agente, Haiku para el ruteo (Fase 1) |
-| Todo junto | Docker Compose + Makefile |
+## El panel
 
-El detalle con diagramas está en [docs/arquitectura.md](docs/arquitectura.md).
+WhatsApp es el lugar donde se trabaja. El panel web es para mirar números, aprobar pendientes y
+configurar el equipo.
 
-## Levantarlo en tu máquina
+<p align="center">
+  <img src="docs/img/panel.png" alt="Maqueta del panel con métricas, aprobaciones pendientes y últimas conversaciones" width="100%">
+</p>
 
-### Requisitos
+> Las imágenes de esta página son **maquetas de cómo se va a ver el producto**, con datos de
+> ejemplo. Hoy el panel tiene el login y el alta de negocios (Fase 0). Las conversaciones, las
+> métricas y las aprobaciones llegan en la Fase 1. Las fuentes de las maquetas están en
+> [docs/img/fuente/](docs/img/fuente/).
 
-- Docker con Compose v2 (Docker Desktop en Mac o Windows sirve)
-- `make` y `openssl`
-- Los puertos 80, 5432, 6379, 5678, 8025 y 8333 libres
+## Reglas que no se negocian
 
-### Primera vez
+- **El dueño aprueba lo sensible:** precios no publicados, descuentos, reembolsos, gasto de plata,
+  publicaciones y envíos masivos.
+- **El asistente no inventa:** si un precio, stock o política no está cargado, pregunta o deriva.
+- **Cada negocio está aislado:** Row Level Security en Postgres y tests que intentan cruzar datos.
+- **Todo queda registrado:** quién pidió qué, qué herramienta se usó y quién lo aprobó.
+
+---
+
+## Para desarrolladores
+
+> **Alcance actual:** solo prueba local con Docker. No hace falta dominio, VPS ni cuenta de Meta;
+> las conversaciones se van a probar con un simulador de WhatsApp (Fase 1).
+
+### Levantarlo en 2 comandos
+
+Necesitás Docker con Compose v2, `make` y `openssl`, y los puertos 80, 5432, 6379, 5678, 8025 y
+8333 libres.
 
 ```bash
-git clone https://github.com/lorenzo00005/universia-automatizaci-n-wsp.git
-cd universia-automatizaci-n-wsp
-
-make dev    # crea el .env con claves nuevas y levanta todos los servicios
+make dev    # crea el .env con claves nuevas y levanta todo
 make seed   # crea un operador interno y un negocio de ejemplo
 ```
 
-`make dev` copia `.env.example` a `.env` y genera las claves de cifrado. Si ya tenés un `.env`,
-no lo pisa. La primera vez tarda unos minutos porque construye las imágenes.
+Después:
 
-### Entrar al panel
-
-1. Abrí http://localhost/login y pedí el link de acceso con `operador@example.com`.
-2. Abrí la bandeja de mails de desarrollo en http://localhost:8025, entrá al mail y tocá el link.
-3. Vas a ver tus negocios y el **Panel interno**, donde se dan de alta negocios a mano.
-
-`make seed` también crea el negocio "Peluquería Demo" con dos usuarios para probar permisos:
-`duenio@example.com` (dueña) y `empleado@example.com` (empleado). Entrá con cada uno para ver
-qué cambia según el rol.
-
-### Qué queda corriendo
+1. Abrí http://localhost/login y pedí el link con `operador@example.com`.
+2. Abrí la bandeja de mails en http://localhost:8025 y tocá el link.
+3. Entrás al panel. El negocio de ejemplo "Peluquería Demo" también tiene a
+   `duenio@example.com` (dueña) y `empleado@example.com` (empleado) para probar los permisos.
 
 | Servicio | URL |
 | --- | --- |
 | Panel | http://localhost |
-| API (a través de Caddy) | http://localhost/api/health |
-| Documentación de la API (Swagger) | http://localhost/api/docs |
+| API | http://localhost/api/health |
+| Documentación de la API | http://localhost/api/docs |
 | Bandeja de mails (Mailpit) | http://localhost:8025 |
 | n8n | http://localhost:5678 |
 | S3 local (SeaweedFS) | http://localhost:8333 |
 
-Postgres (`localhost:5432`) y Redis (`localhost:6379`) quedan expuestos solo en tu máquina, por
-si querés conectarte con un cliente.
-
-### Configuración
-
-Todas las variables están explicadas en [`.env.example`](.env.example). Para la prueba local no
-hace falta tocar nada. `ANTHROPIC_API_KEY` se va a necesitar recién en la Fase 1.
-
-## Comandos útiles
+<details>
+<summary><b>Comandos, tests y problemas comunes</b></summary>
 
 ```bash
 make help      # lista todos los comandos
-make logs      # sigue los logs de la API y el worker
-make migrate   # corre las migraciones pendientes
+make logs      # logs de la API y el worker
+make migrate   # corre las migraciones
+make test      # pytest contra el Postgres y Redis del compose
+make lint      # ruff + mypy en la API, eslint + tsc en el panel
 make down      # apaga todo (los datos quedan)
 make reset     # apaga todo y BORRA los datos
-make key       # genera una clave Fernet suelta
 ```
 
-### Algo no anda
+- **Puerto 80 ocupado:** apagá lo que lo use y corré `make dev` de nuevo.
+- **No llega el mail:** en local todo cae en http://localhost:8025.
+- **Empezar de cero:** `make reset && make dev && make seed`.
 
-- **El puerto 80 está ocupado:** apagá lo que lo esté usando (otro servidor web, otro compose) y
-  corré `make dev` de nuevo.
-- **No llega el mail de login:** mirá en http://localhost:8025. En local nunca sale un mail real.
-- **Quiero empezar de cero:** `make reset && make dev && make seed`.
-- **Ver qué pasa adentro:** `docker compose ps` y `docker compose logs -f <servicio>`.
-
-## Tests y calidad
+Sin Docker (con Postgres y Redis del compose levantados):
 
 ```bash
-make test   # levanta Postgres y Redis del compose y corre pytest
-make lint   # ruff + mypy en la API, eslint + tsc en el panel
-```
-
-Los tests cubren, entre otras cosas, que un negocio no pueda ver datos de otro, los permisos por
-rol, los entitlements de cada plan y el login. La CI de GitHub Actions corre lint, tipos y tests
-en cada PR.
-
-### Desarrollar sin Docker
-
-Con Postgres y Redis del compose levantados:
-
-```bash
-# API
 cd apps/api && uv sync && uv run uvicorn app.main:app --reload
-
-# Panel (reenvía /api a localhost:8000)
 cd apps/dashboard && pnpm install && pnpm dev
 ```
 
-## Estructura del repo
+Todas las variables están explicadas en [`.env.example`](.env.example). `ANTHROPIC_API_KEY` se usa
+desde la Fase 1.
+
+</details>
+
+<details>
+<summary><b>Stack</b></summary>
+
+| Pieza | Tecnología |
+| --- | --- |
+| API | FastAPI, SQLAlchemy 2, Alembic (Python 3.12, `uv`) |
+| Base de datos | Postgres 16 + pgvector, con Row Level Security |
+| Cola | Redis + worker con arq |
+| Panel | Next.js (App Router) + Tailwind |
+| Integraciones | n8n self-hosted |
+| Archivos | SeaweedFS en local, Cloudflare R2 en producción |
+| Proxy | Caddy |
+| WhatsApp | WhatsApp Cloud API oficial |
+| IA | Claude con tool use: Sonnet para el agente, Haiku para el ruteo |
+| Cobros | Mercado Pago (ARS) y Stripe (USD) |
+
+Arquitectura y diagramas en [docs/arquitectura.md](docs/arquitectura.md). Decisiones en
+[docs/adr/](docs/adr/).
+
+</details>
+
+<details>
+<summary><b>Estructura del repo</b></summary>
 
 ```
-apps/
-  api/              FastAPI + SQLAlchemy 2 + Alembic
-    app/domains/    un módulo por dominio: auth, tenants, permissions,
-                    entitlements, audit, admin, health
-    app/worker/     código del worker (arq)
-    alembic/        migraciones
-    tests/          pytest
-  worker/           Dockerfile del worker (usa el código de apps/api)
-  dashboard/        Next.js (App Router) + Tailwind
+apps/api/           FastAPI: dominios en app/domains/, worker en app/worker/, tests/
+apps/worker/        Dockerfile del worker (usa el código de apps/api)
+apps/dashboard/     Next.js + Tailwind
 n8n/workflows/      workflows de n8n versionados como JSON
 infra/              Caddyfile y script inicial de Postgres
-docs/               arquitectura, ADRs y notas del modelo de negocio
-.github/workflows/  CI
-docker-compose.yml  todos los servicios
-Makefile            comandos de todos los días
+docs/               arquitectura, ADRs e imágenes de este README
 ```
 
-## Reglas del producto
-
-Estas reglas guían todo el desarrollo y no se negocian:
-
-- **El dueño aprueba lo sensible.** Precios no publicados, descuentos, reembolsos, gasto de plata,
-  publicaciones y envíos masivos generan un pedido de aprobación por WhatsApp y no se ejecutan
-  sin el OK.
-- **Cada uno ve lo suyo.** Permisos por rol: un vendedor no ve las finanzas.
-- **Cada negocio está aislado.** Row Level Security en Postgres y tests que intentan cruzar datos
-  entre negocios.
-- **El agente no inventa.** Si un precio, stock o política no está cargado, pregunta o deriva.
-- **Todo queda registrado.** Cada acción del agente se audita: quién la pidió, qué herramienta usó,
-  con qué datos y quién la aprobó.
+</details>
 
 ## Hoja de ruta
 
 | Fase | Qué trae | Estado |
 | --- | --- | --- |
-| 0 | Fundaciones: monorepo, Docker, modelo de datos, login, CI | ✅ Terminada |
-| 1 | MVP del plan Base: WhatsApp, agente con herramientas, audios, comprobantes, aprobaciones, simulador local, evals | 🚧 En curso |
-| 2 | Cobro con Mercado Pago y Stripe, entitlements aplicados, landing | Pendiente |
-| 3 | Plan Pro: redes, contenido y publicación, comentarios y DMs | Pendiente |
-| 4 | Plan Pro: edición de video con revisión humana | Pendiente |
-| 5 | Plan Pro: anuncios con Meta Marketing API | Pendiente |
-| 6 | Plan Pro: web del negocio editable por WhatsApp | Pendiente |
-| 7 | Escala y extras: voz clonada, prospección, integraciones de LatAm | Pendiente |
-
-Cada fase cierra con tests en verde, `docker compose up` funcionando de cero, este README
-actualizado y la lista de qué hay que configurar (cuentas, claves, aprobaciones de Meta).
-
-## Documentación
-
-- [docs/arquitectura.md](docs/arquitectura.md): componentes y flujo de un mensaje, con diagramas.
-- [docs/adr/](docs/adr/): decisiones de arquitectura (línea interna compartida, aislamiento con
-  RLS, arq y SeaweedFS).
-- [apps/worker/README.md](apps/worker/README.md): cómo está armado el worker.
+| 0 | Fundaciones: monorepo, Docker, modelo de datos, login, CI | ✅ |
+| 1 | Plan Base: WhatsApp, agente, audios, comprobantes, aprobaciones, simulador | 🚧 |
+| 2 | Cobros con Mercado Pago y Stripe, landing | ⏳ |
+| 3 | Redes: contenido, publicación, comentarios y DMs | ⏳ |
+| 4 | Edición de video con revisión humana | ⏳ |
+| 5 | Anuncios | ⏳ |
+| 6 | Web del negocio editable por WhatsApp | ⏳ |
+| 7 | Voz propia, prospección, integraciones de LatAm | ⏳ |
