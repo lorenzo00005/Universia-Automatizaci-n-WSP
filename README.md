@@ -168,6 +168,7 @@ make help      # lista todos los comandos
 make logs      # logs de la API y el worker
 make migrate   # corre las migraciones
 make test      # pytest contra el Postgres y Redis del compose
+make evals     # 35 casos contra Claude real (necesita ANTHROPIC_API_KEY en el .env)
 make lint      # ruff + mypy en la API, eslint + tsc en el panel
 make down      # apaga todo (los datos quedan)
 make reset     # apaga todo y BORRA los datos
