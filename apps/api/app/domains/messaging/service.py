@@ -137,7 +137,7 @@ async def _member_by_phone(
     ).scalar_one_or_none()
 
 
-async def _open_conversation(
+async def open_conversation(
     session: AsyncSession,
     channel: Channel,
     *,
@@ -208,7 +208,7 @@ async def ingest(
         contact = await _contact_for(session, tenant_id, inbound.from_phone, inbound.from_name)
         contact_id = contact.id
 
-    conv = await _open_conversation(session, channel, contact_id=contact_id, user_id=user_id)
+    conv = await open_conversation(session, channel, contact_id=contact_id, user_id=user_id)
     stmt = (
         insert(Message)
         .values(

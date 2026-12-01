@@ -19,6 +19,7 @@ dependencies = [
   "aiosmtplib>=3.0",
   "structlog>=24.1",
   "sentry-sdk[fastapi]>=2.5",
+  "anthropic>=2.16,<3",
 ]
 
 [dependency-groups]

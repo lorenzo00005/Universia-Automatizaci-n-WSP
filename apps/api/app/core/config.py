@@ -44,6 +44,14 @@ class Settings(BaseSettings):
     # phone_number_id de nuestra línea interna compartida (ADR 0001).
     whatsapp_internal_phone_number_id: str = ""
 
+    # LLM (Anthropic). Sin API key el asistente responde un aviso y deriva a una persona.
+    anthropic_api_key: str = ""
+    agent_model: str = "claude-sonnet-5-5"
+    router_model: str = "claude-haiku-5-5"
+    agent_max_tool_rounds: int = 6
+    agent_history_messages: int = 30
+    approval_ttl_hours: int = 24
+
     sentry_dsn: str = ""
     log_level: str = "INFO"
 

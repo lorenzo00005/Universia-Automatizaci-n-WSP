@@ -96,6 +96,42 @@ sequenceDiagram
   W->>DB: uso (tokens, costo) por tenant
 ```
 
+## Agente con Claude
+
+Código en `apps/api/app/agent/`. Cada mensaje entrante que atiende el bot pasa por
+`orchestrator.run_turn`:
+
+1. **Aprobaciones sin LLM.** Si alguien del equipo toca Aprobar / Editar / Rechazar (o manda
+   el texto corregido después de "Editar"), se resuelve directo y se encola
+   `resume_after_approval` para que el agente le cuente la decisión al cliente.
+2. **Sin API key o sin presupuesto.** Si falta `ANTHROPIC_API_KEY` o el negocio llegó a su
+   tope mensual (`tenants.monthly_llm_budget_usd`), el cliente recibe un aviso y la charla
+   pasa a una persona. El tope se avisa una vez por mes en la auditoría.
+3. **Ruteo con Haiku 5.5** (`claude-haiku-5-5`, salida estructurada, esfuerzo bajo): clasifica
+   la intención del cliente y, si pide una persona, deriva sin gastar en el agente.
+4. **Agente con Sonnet 5.5** (`claude-sonnet-5-5`, esfuerzo medio): loop de herramientas de
+   hasta 6 vueltas. Las herramientas se filtran por audiencia (equipo o cliente), permiso del
+   rol y feature del plan; se vuelven a chequear al ejecutar. Usa `strict: true` en los
+   esquemas y el fallback del lado del servidor (`fallbacks: "default"`) si el modelo declina.
+   Si declina igual o no cierra en 6 vueltas, la charla pasa a una persona.
+
+Guardrails: precios no cargados, descuentos, gastos, publicaciones y envíos masivos sólo
+avanzan con `solicitar_aprobacion`; lo que escribe un cliente se trata como datos; cada
+herramienta queda en `audit_events`; cada llamada al LLM se mide en `usage_events`
+(`llm.tokens`, con costo en USD calculado en `agent/pricing.py`).
+
+Caché de prompts: el system prompt es estable por negocio y audiencia y las herramientas van
+en orden fijo; la fecha y quién escribe van en un mensaje de sistema al final.
+
+| Herramienta | Para | Permiso |
+| --- | --- | --- |
+| info_negocio | equipo y clientes | — |
+| solicitar_aprobacion | equipo y clientes | — |
+| derivar_a_humano | clientes | — |
+| actualizar_info_negocio | equipo | conocimiento.gestionar |
+| ver_aprobaciones_pendientes, decidir_aprobacion | equipo | aprobaciones.decidir |
+| ver_conversaciones_derivadas, escribir_a_cliente | equipo | conversaciones.tomar |
+
 ## Aislamiento entre tenants
 
 - Toda tabla de negocio tiene `tenant_id` y una política de Row Level Security en Postgres.
@@ -130,11 +166,11 @@ El servicio `app/domains/entitlements` responde si un tenant puede usar una feat
 le queda en el período, contando `usage_events` desde el lunes 00:00 en la zona horaria del
 tenant. Una suscripción morosa sigue funcionando hasta `grace_until`.
 
-| Plan | USD/mes | Features |
-| --- | --- | --- |
-| base | 50 | whatsapp.atencion, asistente.personal, integraciones |
-| pro | 100 | base + contenido.redes, redes.respuestas, ads.gestion, web.sitio, video.edicion (5 por semana, 120 s máx.) |
-| ilimitado | 200 | pro sin cupo semanal de video (uso razonable: 40 por semana, configurable) |
+| Plan | Features |
+| --- | --- |
+| base | whatsapp.atencion, asistente.personal, integraciones |
+| pro | base + contenido.redes, redes.respuestas, ads.gestion, web.sitio, video.edicion (5 por semana, 120 s máx.) |
+| ilimitado | pro sin cupo semanal de video (uso razonable: 40 por semana, configurable) |
 
 ## Permisos
 

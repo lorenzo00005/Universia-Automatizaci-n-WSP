@@ -5,8 +5,10 @@ un contacto más (texto, audios, fotos, PDFs) y el asistente atiende a los clien
 agenda y las finanzas, aprende tareas recurrentes y, en los planes superiores, hace contenido,
 videos, anuncios y la web del negocio.
 
-**Estado:** Fase 1 en curso. Ya está el canal de WhatsApp (listo para conectar a Meta) y un
-simulador para probar todo en local. El agente con Claude llega en el próximo PR.
+**Estado:** Fase 1 en curso. Ya están el canal de WhatsApp (listo para conectar a Meta), el
+simulador para probar todo en local y el asistente con Claude (atiende clientes, deriva a una
+persona y pide aprobación al dueño para precios y descuentos). Para que responda, cargá
+`ANTHROPIC_API_KEY` en el `.env`; sin clave, avisa y pasa la charla a una persona.
 
 ## Levantarlo en tu máquina
 
@@ -78,11 +80,11 @@ Más detalle en [docs/arquitectura.md](docs/arquitectura.md) y las decisiones en
 
 Los planes y sus límites viven en la base (`plans`, `plan_features`), no en el código.
 
-| Plan | USD/mes | Incluye |
-| --- | --- | --- |
-| Base | 50 | Atención al cliente por WhatsApp, asistente personal (agenda y finanzas), integraciones |
-| Pro | 100 | Base + 5 videos por semana (hasta 2 min), contenido y publicación en redes, respuesta a comentarios y DMs, anuncios, web editable por WhatsApp |
-| Ilimitado | 200 | Pro sin límite semanal de videos (uso razonable configurable) |
+| Plan | Incluye |
+| --- | --- |
+| Base | Atención al cliente por WhatsApp, asistente personal (agenda y finanzas), integraciones |
+| Pro | Base + 5 videos por semana (hasta 2 min), contenido y publicación en redes, respuesta a comentarios y DMs, anuncios, web editable por WhatsApp |
+| Ilimitado | Pro sin límite semanal de videos (uso razonable configurable) |
 
 ## Hoja de ruta
 

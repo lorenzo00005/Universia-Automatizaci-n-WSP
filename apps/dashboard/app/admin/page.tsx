@@ -81,7 +81,7 @@ export default function AdminPage() {
           >
             {plans.map((p) => (
               <option key={p.key} value={p.key}>
-                {p.name} (USD {p.price_usd})
+                {p.name}
               </option>
             ))}
           </select>
