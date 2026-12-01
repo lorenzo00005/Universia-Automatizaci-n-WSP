@@ -3,6 +3,7 @@
 import os
 import subprocess
 import sys
+import tempfile
 import uuid
 from collections.abc import AsyncIterator, Iterator
 from pathlib import Path
@@ -34,6 +35,9 @@ os.environ["META_VERIFY_TOKEN"] = "verificar-123"
 os.environ["WHATSAPP_INTERNAL_PHONE_NUMBER_ID"] = "pnid-interno"
 # Los tests nunca llaman a la API real: usan el proveedor guionado de tests/fake_llm.py.
 os.environ["ANTHROPIC_API_KEY"] = ""
+os.environ["STT_MODEL"] = ""
+os.environ["S3_ENDPOINT"] = ""
+os.environ["MEDIA_DIR"] = tempfile.mkdtemp(prefix="universia-test-media-")
 
 
 async def _prepare_database() -> None:

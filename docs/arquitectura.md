@@ -123,14 +123,35 @@ herramienta queda en `audit_events`; cada llamada al LLM se mide en `usage_event
 Caché de prompts: el system prompt es estable por negocio y audiencia y las herramientas van
 en orden fijo; la fecha y quién escribe van en un mensaje de sistema al final.
 
-| Herramienta | Para | Permiso |
+| Herramienta | Para | Permiso (equipo) |
 | --- | --- | --- |
-| info_negocio | equipo y clientes | — |
+| info_negocio, buscar_conocimiento | equipo y clientes | conocimiento.ver para buscar |
 | solicitar_aprobacion | equipo y clientes | — |
-| derivar_a_humano | clientes | — |
-| actualizar_info_negocio | equipo | conocimiento.gestionar |
+| ver_disponibilidad, agendar_turno, cancelar_turno | equipo y clientes | agenda.ver / agenda.gestionar |
+| mis_turnos, guardar_datos_cliente, derivar_a_humano | clientes | — |
+| ver_agenda | equipo | agenda.ver |
+| registrar_movimiento | equipo | finanzas.registrar |
+| resumen_finanzas, ultimos_movimientos | equipo | finanzas.ver |
+| buscar_cliente / actualizar_cliente | equipo | crm.ver / crm.gestionar |
+| actualizar_info_negocio, agregar_conocimiento | equipo | conocimiento.gestionar |
+| crear_recordatorio, ver_programados, cancelar_programado | equipo | — |
+| guardar_tarea | equipo | tareas.gestionar |
 | ver_aprobaciones_pendientes, decidir_aprobacion | equipo | aprobaciones.decidir |
 | ver_conversaciones_derivadas, escribir_a_cliente | equipo | conversaciones.tomar |
+
+### Archivos y audios
+
+Las fotos y los PDFs se guardan en el storage (SeaweedFS en local) y van al modelo como
+bloques de imagen o documento: así lee comprobantes, facturas y listas de precios. Los audios
+se transcriben en el worker con Whisper local (`faster-whisper`, modelo `STT_MODEL`); el texto
+queda en el mensaje y se mide en `usage_events` (`stt.segundos`).
+
+### Recordatorios y tareas aprendidas
+
+`scheduled_jobs` guarda recordatorios y recetas (`recipes`) con frecuencia una vez, diaria,
+semanal o mensual. El worker corre `run_due_jobs` cada minuto: los recordatorios mandan un
+aviso y las recetas corren un turno del agente con las instrucciones guardadas y le mandan el
+resultado a quien la creó.
 
 ## Aislamiento entre tenants
 

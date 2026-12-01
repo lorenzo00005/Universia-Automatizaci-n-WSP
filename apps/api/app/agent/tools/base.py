@@ -9,15 +9,19 @@ a chequear al ejecutar (por si el modelo inventa un nombre).
 import uuid
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
+from datetime import date, datetime
 from typing import Any, Literal
+from zoneinfo import ZoneInfo
 
 from pydantic import BaseModel, ConfigDict, ValidationError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.queue import JobQueue
-from app.models import Channel, Contact, Conversation, Tenant, User
+from app.models import Channel, Contact, Conversation, Message, Tenant, User
 
 Audience = Literal["interno", "cliente"]
+
+DAYS = ("lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo")
 
 
 class ToolError(Exception):
@@ -38,6 +42,7 @@ class ToolContext:
     queue: JobQueue
     user: User | None = None  # quién escribe, si es del equipo
     contact: Contact | None = None  # quién escribe, si es cliente
+    message: Message | None = None  # mensaje que disparó el turno
     permissions: frozenset[str] = frozenset()
     plan: str | None = None
     # Efectos que el orquestador necesita saber al terminar el turno.
@@ -47,6 +52,28 @@ class ToolContext:
     @property
     def tenant_id(self) -> uuid.UUID:
         return self.tenant.id
+
+    @property
+    def tz(self) -> ZoneInfo:
+        return ZoneInfo(self.tenant.timezone)
+
+    def local_dt(self, value: str) -> datetime:
+        """Fecha y hora escrita por el modelo (ISO, hora del negocio) a datetime con zona."""
+        try:
+            parsed = datetime.fromisoformat(value.strip())
+        except ValueError as exc:
+            raise ToolError(f"Fecha inválida «{value}»: usá AAAA-MM-DDTHH:MM.") from exc
+        return parsed.replace(tzinfo=self.tz) if parsed.tzinfo is None else parsed
+
+    def local_date(self, value: str) -> date:
+        try:
+            return date.fromisoformat(value.strip()[:10])
+        except ValueError as exc:
+            raise ToolError(f"Fecha inválida «{value}»: usá AAAA-MM-DD.") from exc
+
+    def fmt(self, value: datetime) -> str:
+        local = value.astimezone(self.tz)
+        return f"{DAYS[local.weekday()]} {local:%d/%m %H:%M}"
 
 
 Handler = Callable[[ToolContext, Any], Awaitable[str]]
@@ -60,6 +87,8 @@ class Tool:
     handler: Handler
     audiences: frozenset[Audience]
     permission: str | None = None
+    # Permiso que se exige sólo al equipo (los clientes no tienen permisos de rol).
+    team_permission: str | None = None
     feature: str | None = None  # feature del plan requerida (plan_features)
 
     def definition(self) -> dict[str, Any]:

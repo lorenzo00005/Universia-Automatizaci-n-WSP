@@ -10,6 +10,7 @@ Un turno:
    mide (tokens y costo) y cada herramienta queda en la auditoría.
 """
 
+import base64
 import json
 import uuid
 from dataclasses import dataclass
@@ -21,10 +22,11 @@ import structlog
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.agent import llm, prompts, tools
+from app.agent import llm, prompts, stt, tools
 from app.agent.pricing import cost_usd
 from app.agent.tools.base import Audience, ToolContext
 from app.agent.tools.conversaciones import hand_off
+from app.channels.media import MediaError, load_media
 from app.core.config import get_settings
 from app.core.queue import JobQueue
 from app.domains.approvals.service import handle_team_message
@@ -54,13 +56,62 @@ MSG_BUDGET_TEAM = (
 )
 
 PLACEHOLDERS = {
-    "audio": "[Mandó un audio. Todavía no puedo escuchar audios: pedile que lo escriba.]",
-    "image": "[Mandó una imagen. Todavía no puedo verlas: pedile que te cuente qué es.]",
-    "document": "[Mandó un archivo. Todavía no puedo abrirlos: pedile que te cuente qué es.]",
+    "audio": "[Mandó un audio que no pude escuchar: pedile que lo escriba.]",
+    "image": "[Mandó una imagen.]",
+    "document": "[Mandó un archivo.]",
     "video": "[Mandó un video. No puedo verlo: pedile que te cuente qué es.]",
     "location": "[Mandó una ubicación.]",
     "unsupported": "[Mandó un tipo de mensaje que no puedo leer.]",
 }
+
+
+IMAGE_TYPES = {"image/jpeg", "image/png", "image/gif", "image/webp"}
+
+
+async def media_blocks(ctx: ToolContext, message: Message) -> list[dict[str, Any]]:
+    """Prepara el archivo del mensaje para el modelo: imagen o PDF como bloque, audio como
+    texto transcripto (se guarda en el mensaje para el historial)."""
+    if message.kind not in ("image", "document", "audio"):
+        return []
+    try:
+        loaded = await load_media(ctx.session, ctx.channel, message)
+    except MediaError:
+        loaded = None
+    if loaded is None:
+        return []
+    data, mime = loaded
+    mime = mime.split(";")[0].strip()
+    if len(data) > get_settings().max_media_mb * 1024 * 1024:
+        return [{"type": "text", "text": "[El archivo es demasiado grande para leerlo.]"}]
+    if message.kind == "audio":
+        transcriber = stt.get_transcriber()
+        if transcriber is None:
+            return []
+        text, seconds = await transcriber.transcribe(data, mime)
+        if text:
+            message.body = f"🎤 {text}"
+            message.payload = {**message.payload, "transcripcion": True}
+            await record_usage(
+                ctx.session,
+                ctx.tenant_id,
+                "stt.segundos",
+                quantity=Decimal(str(round(seconds, 1))),
+                ref_id=message.id,
+            )
+        return []
+    encoded = base64.standard_b64encode(data).decode("ascii")
+    if message.kind == "image" and mime in IMAGE_TYPES:
+        return [
+            {"type": "image", "source": {"type": "base64", "media_type": mime, "data": encoded}}
+        ]
+    if mime == "application/pdf":
+        return [
+            {
+                "type": "document",
+                "source": {"type": "base64", "media_type": "application/pdf", "data": encoded},
+            }
+        ]
+    return [{"type": "text", "text": f"[Mandó un archivo {mime} que no puedo abrir.]"}]
 
 
 @dataclass
@@ -249,6 +300,7 @@ async def run_turn(
     ctx = await _context(session, conv, queue)
     if ctx is None:
         return TurnResult(None, "sin_contexto")
+    ctx.message = message
     client = ctx.audience == "cliente"
 
     # 1. Decisiones sobre aprobaciones: deterministas, sin LLM.
@@ -280,6 +332,9 @@ async def run_turn(
     provider = provider or llm.get_provider()
     ref_id = message.id if message else None
 
+    # Archivos: el audio se transcribe antes del ruteo; fotos y PDFs van al agente.
+    blocks = await media_blocks(ctx, message) if message is not None else []
+
     # 3. Ruteo rápido de mensajes de clientes.
     if client and message is not None and message.body:
         triage = await _router(ctx, provider, message)
@@ -293,6 +348,8 @@ async def run_turn(
     allowed = await tools.available(ctx)
     definitions = [t.definition() for t in allowed]
     messages = await build_history(session, conv)
+    if blocks and messages and messages[-1]["role"] == "user":
+        messages[-1]["content"] = [*blocks, {"type": "text", "text": messages[-1]["content"]}]
     note = prompts.context_note(ctx.tenant, now, _who(ctx), system_note)
     if messages and messages[-1]["role"] == "user":
         messages.append({"role": "system", "content": note})

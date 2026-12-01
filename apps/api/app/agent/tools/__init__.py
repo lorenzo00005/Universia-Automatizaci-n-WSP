@@ -2,12 +2,32 @@
 
 from typing import Any
 
-from app.agent.tools import aprobaciones, conversaciones, negocio
+from app.agent.tools import (
+    agenda,
+    aprobaciones,
+    conocimiento,
+    conversaciones,
+    crm,
+    finanzas,
+    negocio,
+    tareas,
+)
 from app.agent.tools.base import Tool, ToolContext, ToolError
 from app.domains.entitlements.service import Entitlements
 
 ALL_TOOLS: dict[str, Tool] = {
-    t.name: t for t in [*negocio.TOOLS, *aprobaciones.TOOLS, *conversaciones.TOOLS]
+    t.name: t
+    for module in (
+        agenda,
+        aprobaciones,
+        conocimiento,
+        conversaciones,
+        crm,
+        finanzas,
+        negocio,
+        tareas,
+    )
+    for t in module.TOOLS
 }
 
 
@@ -19,6 +39,12 @@ async def available(ctx: ToolContext) -> list[Tool]:
         if ctx.audience not in tool.audiences:
             continue
         if tool.permission and tool.permission not in ctx.permissions:
+            continue
+        if (
+            ctx.audience == "interno"
+            and tool.team_permission
+            and tool.team_permission not in ctx.permissions
+        ):
             continue
         if tool.feature and not await ent.can_use(ctx.tenant_id, tool.feature):
             continue

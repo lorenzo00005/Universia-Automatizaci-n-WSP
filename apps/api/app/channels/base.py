@@ -27,6 +27,7 @@ class InboundMessage:
     from_name: str = ""
     media_id: str | None = None
     media_mime: str | None = None
+    media_url: str | None = None  # clave en el storage si ya está guardado (simulador)
     reply_id: str | None = None  # id del botón o fila elegida
     location: dict[str, Any] | None = None
     referral: dict[str, Any] | None = None  # click-to-WhatsApp desde un anuncio

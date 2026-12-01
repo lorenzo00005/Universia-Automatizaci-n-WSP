@@ -8,6 +8,7 @@ from app.models.billing import Plan, PlanFeature, Subscription, UsageEvent
 from app.models.channels import Channel, MessageTemplate
 from app.models.conversations import Contact, Conversation, Message
 from app.models.knowledge import Document, DocumentChunk
+from app.models.operations import Appointment, FinanceEntry
 from app.models.tenancy import Membership, Role, RolePermission, Tenant, User
 
 TENANT_SCOPED_TABLES = [
@@ -25,10 +26,13 @@ TENANT_SCOPED_TABLES = [
     "subscriptions",
     "usage_events",
     "audit_events",
+    "appointments",
+    "finance_entries",
 ]
 
 __all__ = [
     "TENANT_SCOPED_TABLES",
+    "Appointment",
     "Approval",
     "AuditEvent",
     "AuthToken",
@@ -38,6 +42,7 @@ __all__ = [
     "Conversation",
     "Document",
     "DocumentChunk",
+    "FinanceEntry",
     "Membership",
     "Message",
     "MessageTemplate",

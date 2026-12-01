@@ -99,9 +99,15 @@ async def test_customer_question_uses_business_info(
     assert router_req.model == "claude-haiku-5-5" and router_req.output_schema is not None
     assert first.model == "claude-sonnet-5-5" and first.server_fallback
     assert {t["name"] for t in first.tools} == {
+        "agendar_turno",
+        "buscar_conocimiento",
+        "cancelar_turno",
         "derivar_a_humano",
+        "guardar_datos_cliente",
         "info_negocio",
+        "mis_turnos",
         "solicitar_aprobacion",
+        "ver_disponibilidad",
     }
     assert all(t["strict"] for t in first.tools)
     assert "Lun a Sáb de 9 a 19" in first.system[1]["text"]
@@ -287,6 +293,7 @@ async def test_internal_tools_depend_on_role_and_plan(
     llm.script(fake.text("Hola"))
     await _say(client, queue, no_plan, "hola", mode="interno")
     assert {t["name"] for t in llm.agent_requests[-1].tools} == {
+        "buscar_conocimiento",
         "info_negocio",
         "solicitar_aprobacion",
     }

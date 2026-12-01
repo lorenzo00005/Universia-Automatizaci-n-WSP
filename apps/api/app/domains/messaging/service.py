@@ -220,6 +220,7 @@ async def ingest(
             sender="user" if user_id else "contact",
             kind=inbound.kind,
             body=inbound.text,
+            media_url=inbound.media_url,
             payload={
                 "media_id": inbound.media_id,
                 "media_mime": inbound.media_mime,

@@ -8,12 +8,30 @@ from collections.abc import Sequence
 
 from alembic import op
 from app.domains.permissions.catalog import ROLE_PERMISSIONS, ROLES
-from app.models import TENANT_SCOPED_TABLES
 
 revision: str = "0002"
 down_revision: str | None = "0001"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
+
+# Lista congelada: las tablas que existen en esta revisión. Las migraciones nuevas activan RLS
+# en sus propias tablas.
+TENANT_SCOPED_TABLES = [
+    "memberships",
+    "channels",
+    "message_templates",
+    "contacts",
+    "conversations",
+    "messages",
+    "documents",
+    "document_chunks",
+    "recipes",
+    "scheduled_jobs",
+    "approvals",
+    "subscriptions",
+    "usage_events",
+    "audit_events",
+]
 
 TENANT_MATCH = (
     "(tenant_id = nullif(current_setting('app.tenant_id', true), '')::uuid"
