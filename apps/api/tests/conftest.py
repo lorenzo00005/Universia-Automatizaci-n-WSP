@@ -26,6 +26,9 @@ os.environ["DATABASE_MIGRATIONS_URL"] = (
 )
 os.environ.setdefault("ENCRYPTION_KEY", "q0bz7bS4lF0pLUv2r2E8fV0rQ8cP1n7mXo3t9hY6kJ4=")
 os.environ["APP_ENV"] = "test"
+os.environ["META_APP_SECRET"] = "secreto-de-prueba"
+os.environ["META_VERIFY_TOKEN"] = "verificar-123"
+os.environ["WHATSAPP_INTERNAL_PHONE_NUMBER_ID"] = "pnid-interno"
 
 
 async def _prepare_database() -> None:

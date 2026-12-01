@@ -5,8 +5,8 @@ un contacto más (texto, audios, fotos, PDFs) y el asistente atiende a los clien
 agenda y las finanzas, aprende tareas recurrentes y, en los planes superiores, hace contenido,
 videos, anuncios y la web del negocio.
 
-**Estado:** Fase 0 (Fundaciones). Todavía no hay WhatsApp ni agente: eso llega en la Fase 1.
-La Fase 0 deja el monorepo, la base multi-tenant, el login del panel y la CI.
+**Estado:** Fase 1 en curso. Ya está el canal de WhatsApp (listo para conectar a Meta) y un
+simulador para probar todo en local. El agente con Claude llega en el próximo PR.
 
 ## Levantarlo en tu máquina
 
@@ -22,6 +22,20 @@ Después:
 1. Abrí http://localhost/login y pedí el link con `operador@example.com`.
 2. Abrí Mailpit en http://localhost:8025, entrá al mail y tocá el link.
 3. Vas a ver tus negocios y el **Panel interno** para dar de alta negocios a mano.
+
+### Simulador de WhatsApp
+
+Con `duenio@example.com` (la dueña del negocio de ejemplo) entrá a **Simulador**:
+
+- **Soy un cliente:** escribís a la línea del negocio como un cliente, con el teléfono y el
+  nombre que quieras. Podés **tomar la conversación** para que el asistente deje de responder.
+- **Soy del equipo:** escribís vos a la línea del asistente.
+
+También desde la consola, sin worker:
+
+```bash
+docker compose run --rm migrate python -m app.simulator_cli --negocio negocio-demo "¿Abren el sábado?"
+```
 
 | Servicio | URL |
 | --- | --- |

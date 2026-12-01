@@ -41,6 +41,11 @@ export default function Home() {
           <p className="text-muted">{me.email}</p>
         </div>
         <div className="flex gap-2">
+          {me.tenants.length > 0 && (
+            <Link href="/simulador">
+              <Button variant="outline">Simulador</Button>
+            </Link>
+          )}
           {me.is_operator && (
             <Link href="/admin">
               <Button variant="outline">Panel interno</Button>

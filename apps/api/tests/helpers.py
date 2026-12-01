@@ -7,7 +7,7 @@ from urllib.parse import parse_qs, urlparse
 from httpx import AsyncClient
 
 from app.core.db import scoped_session
-from app.models import Membership, Subscription, Tenant, User
+from app.models import Channel, Membership, Subscription, Tenant, User
 from tests.conftest import FakeQueue, unique
 
 
@@ -50,3 +50,29 @@ async def login(client: AsyncClient, queue: FakeQueue, user: User) -> None:
     token = parse_qs(urlparse(kwargs["link"]).query)["token"][0]
     r = await client.post("/auth/verify", json={"token": token})
     assert r.status_code == 200, r.text
+
+
+def unique_phone() -> str:
+    return "+549" + str(uuid.uuid4().int)[:10]
+
+
+async def make_business_channel(tenant_id: uuid.UUID) -> Channel:
+
+    async with scoped_session(tenant_id=tenant_id) as s:
+        channel = Channel(
+            tenant_id=tenant_id,
+            kind="whatsapp",
+            purpose="business",
+            external_id=unique("pnid"),
+            access_token="token-de-prueba",
+        )
+        s.add(channel)
+    return channel
+
+
+async def set_phone(user: User, phone: str) -> None:
+    async with scoped_session(operator=True) as s:
+        db_user = await s.get(User, user.id)
+        assert db_user is not None
+        db_user.phone = phone
+    user.phone = phone

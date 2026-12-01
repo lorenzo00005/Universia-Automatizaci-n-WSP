@@ -48,3 +48,28 @@ export type AdminTenant = {
 };
 
 export type Plan = { key: string; name: string; price_usd: number };
+
+export type ChatMessage = {
+  id: string;
+  direction: "in" | "out";
+  sender: string;
+  kind: string;
+  body: string;
+  payload: {
+    buttons?: { id: string; title: string }[];
+    list_rows?: { id: string; title: string }[];
+    list_button?: string | null;
+  };
+  status: string;
+  created_at: string;
+};
+
+export type ConversationSummary = {
+  id: string;
+  purpose: "internal" | "business";
+  channel_kind: string;
+  status: "bot" | "human" | "closed";
+  title: string;
+  phone: string | null;
+  last_message_at: string | null;
+};
