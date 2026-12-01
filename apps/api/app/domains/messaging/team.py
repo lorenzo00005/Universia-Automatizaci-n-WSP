@@ -15,7 +15,7 @@ from app.domains.messaging.service import (
     send,
 )
 from app.domains.permissions.service import effective_permissions
-from app.models import Channel, Membership, User
+from app.models import Channel, Conversation, Membership, User
 from app.models.channels import ChannelPurpose
 
 log = structlog.get_logger()
@@ -62,6 +62,38 @@ async def members_with(
     ]
 
 
+async def member_conversation(
+    session: AsyncSession, tenant_id: uuid.UUID, kind: str, user_id: uuid.UUID
+) -> Conversation | None:
+    """Chat de un miembro con el asistente en la línea interna."""
+    channel = await internal_channel(session, tenant_id, kind)
+    if channel is None:
+        return None
+    return await open_conversation(session, channel, contact_id=None, user_id=user_id)
+
+
+async def send_to_member(
+    session: AsyncSession,
+    conv: Conversation,
+    user: User,
+    text: str,
+    buttons: list[Button] | None = None,
+) -> None:
+    """Escribe a un miembro; fuera de la ventana de 24 h usa la plantilla del equipo."""
+    msg = OutboundMessage(to=user.phone or "", text=text, buttons=list(buttons or []))
+    try:
+        await send(session, conv, msg, sender="system")
+    except OutsideServiceWindowError:
+        await send(
+            session,
+            conv,
+            OutboundMessage(
+                to=user.phone or "", template_name=TEAM_TEMPLATE, template_params=[text[:900]]
+            ),
+            sender="system",
+        )
+
+
 async def notify_team(
     session: AsyncSession,
     tenant_id: uuid.UUID,
@@ -80,17 +112,6 @@ async def notify_team(
     members = await members_with(session, tenant_id, permission, require_phone=kind != "simulator")
     for user in members:
         conv = await open_conversation(session, channel, contact_id=None, user_id=user.id)
-        msg = OutboundMessage(to=user.phone or "", text=text, buttons=list(buttons or []))
-        try:
-            await send(session, conv, msg, sender="system")
-        except OutsideServiceWindowError:
-            await send(
-                session,
-                conv,
-                OutboundMessage(
-                    to=user.phone or "", template_name=TEAM_TEMPLATE, template_params=[text[:900]]
-                ),
-                sender="system",
-            )
+        await send_to_member(session, conv, user, text, buttons)
         sent += 1
     return sent

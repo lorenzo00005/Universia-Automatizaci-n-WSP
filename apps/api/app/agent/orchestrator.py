@@ -249,6 +249,7 @@ async def run_turn(
     ctx = await _context(session, conv, queue)
     if ctx is None:
         return TurnResult(None, "sin_contexto")
+    ctx.message = message
     client = ctx.audience == "cliente"
 
     # 1. Decisiones sobre aprobaciones: deterministas, sin LLM.

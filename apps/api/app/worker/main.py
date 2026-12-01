@@ -5,11 +5,14 @@ from typing import Any, ClassVar
 
 import aiosmtplib
 import structlog
+from arq import cron
 from arq.connections import RedisSettings
 
 from app.core.config import get_settings
 from app.core.logging import configure_logging
+from app.core.queue import get_queue
 from app.domains.messaging.jobs import process_message, resume_after_approval
+from app.domains.scheduler.service import run_due_jobs
 
 log = structlog.get_logger()
 
@@ -43,6 +46,11 @@ async def send_magic_link(ctx: dict[str, Any], email: str, name: str, link: str)
     log.info("magic_link_sent", email=email)
 
 
+async def scheduled(ctx: dict[str, Any]) -> dict[str, int]:
+    """Cada minuto: recordatorios y tareas aprendidas que tocan."""
+    return await run_due_jobs(get_queue())
+
+
 async def ping(ctx: dict[str, Any]) -> str:
     return "pong"
 
@@ -54,5 +62,6 @@ async def startup(ctx: dict[str, Any]) -> None:
 
 class WorkerSettings:
     functions: ClassVar = [send_magic_link, process_message, resume_after_approval, ping]
+    cron_jobs: ClassVar = [cron(scheduled, second=0)]
     on_startup = startup
     redis_settings = RedisSettings.from_dsn(get_settings().redis_url)

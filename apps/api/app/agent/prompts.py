@@ -10,7 +10,7 @@ from datetime import datetime
 from typing import Any
 from zoneinfo import ZoneInfo
 
-from app.agent.tools.base import Audience
+from app.agent.tools.base import DAYS, Audience
 from app.models import Tenant
 
 COMMON = """\
@@ -62,9 +62,6 @@ def system_blocks(tenant: Tenant, audience: Audience) -> list[dict[str, Any]]:
         {"type": "text", "text": COMMON + "\n" + role},
         {"type": "text", "text": f"Datos del negocio (resumen):\n{business}"},
     ]
-
-
-DAYS = ("lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo")
 
 
 def context_note(tenant: Tenant, now: datetime, who: str, extra: str = "") -> str:
