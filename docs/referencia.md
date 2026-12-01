@@ -27,15 +27,15 @@ Estética del video: fondo negro, tipografía serif elegante + acentos celeste, 
 - Onboarding en 3 pasos: **Auditoría** (cómo vendés/atendés hoy) → **Setup** (marca, reglas, equipo, dentro de tu WhatsApp) → **Soporte** (ajuste con uso real). Entrada por formulario "Automation Audit" (nombre, empresa, email, WhatsApp, tamaño de equipo, qué sigue siendo manual) o directo por WhatsApp. Promesa: respuesta humana <24 h, ruta de auditoría en 3 días.
 - Regla de negocio clave: **lo que involucra precios, acuerdos o decisiones importantes, el asistente lo prepara y lo consulta con el dueño antes** (human-in-the-loop). "Vos ponés las reglas."
 - Comunidad / embudo: "La Casa de Aurelio" (Skool, YouTube, Instagram) y "Aure Apps" (catálogo de alternativas open source a SaaS pagos, instalables con prompts de Claude) como lead magnet.
-- **No publican precios** en el sitio. Los planes de 50/100/200 USD que pasó Lorenzo son la referencia de pricing (ver abajo).
+- **No publican precios** en el sitio. Nosotros tampoco los mostramos: viven sólo en la configuración (`plans`).
 - Stack visible: sitio probablemente Next.js (inferido). Sin checkout, login ni pasarela visible: la venta es conversacional.
 
 ## Planes de referencia (los que compartió Lorenzo)
-| Plan | USD/mes | Incluye |
-|---|---|---|
-| Base | 50 | Atención al cliente 360° por WhatsApp; asistente personal (agenda y números); conexión con herramientas existentes |
-| Pro | 100 | Todo lo anterior + edición de video (5/semana, ≤2 min, con correcciones), contenido y publicación automática en redes, respuesta a comentarios y DMs, gestión de anuncios (inversión a cargo del cliente), página web creada y editable por WhatsApp |
-| Ilimitado | 200 | Todo lo de Pro, sin límite de videos |
+| Plan | Incluye |
+|---|---|
+| Base | Atención al cliente 360° por WhatsApp; asistente personal (agenda y números); conexión con herramientas existentes |
+| Pro | Todo lo anterior + edición de video (5/semana, ≤2 min, con correcciones), contenido y publicación automática en redes, respuesta a comentarios y DMs, gestión de anuncios (inversión a cargo del cliente), página web creada y editable por WhatsApp |
+| Ilimitado | Todo lo de Pro, sin límite de videos |
 
 ## Stack probable (inferido, no confirmado)
 - **WhatsApp**: WhatsApp Business Cloud API (Meta) o un BSP; para "dentro de tu WhatsApp" lo más probable es que el asistente sea **un número propio** con el que el dueño chatea, y otro número/línea del negocio para clientes (o la API conectada al número del negocio con coexistencia de la app Business).

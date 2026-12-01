@@ -4,13 +4,16 @@ import os
 import subprocess
 import sys
 import uuid
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Iterator
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import asyncpg
 import pytest
 from httpx import ASGITransport, AsyncClient
+
+if TYPE_CHECKING:
+    from tests.fake_llm import ScriptedLLM
 
 PG_HOST = os.environ.get("TEST_PG_HOST", "localhost")
 PG_PORT = os.environ.get("TEST_PG_PORT", "5432")
@@ -29,6 +32,8 @@ os.environ["APP_ENV"] = "test"
 os.environ["META_APP_SECRET"] = "secreto-de-prueba"
 os.environ["META_VERIFY_TOKEN"] = "verificar-123"
 os.environ["WHATSAPP_INTERNAL_PHONE_NUMBER_ID"] = "pnid-interno"
+# Los tests nunca llaman a la API real: usan el proveedor guionado de tests/fake_llm.py.
+os.environ["ANTHROPIC_API_KEY"] = ""
 
 
 async def _prepare_database() -> None:
@@ -80,6 +85,17 @@ class FakeQueue:
 @pytest.fixture
 def queue() -> FakeQueue:
     return FakeQueue()
+
+
+@pytest.fixture
+def llm() -> "Iterator[ScriptedLLM]":
+    from app.agent import llm as llm_module
+    from tests.fake_llm import ScriptedLLM
+
+    fake = ScriptedLLM()
+    llm_module.set_provider(fake)
+    yield fake
+    llm_module.set_provider(None)
 
 
 @pytest.fixture

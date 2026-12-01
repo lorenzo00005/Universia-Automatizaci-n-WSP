@@ -16,7 +16,7 @@ from sqlalchemy import select
 
 from app.channels.base import InboundMessage
 from app.core.db import scoped_session
-from app.domains.messaging.jobs import process_message
+from app.domains.messaging.jobs import process_message, resume_after_approval
 from app.domains.messaging.service import get_or_create_channel, ingest
 from app.models import Message, Tenant, User
 from app.models.channels import ChannelPurpose
@@ -59,9 +59,13 @@ async def run(slug: str, mode: str, text: str, phone: str, email: str | None) ->
             ),
             queue,
         )
-    for job, kwargs in queue.jobs:
+    # Corre los jobs en orden, incluidos los que encolan otros jobs.
+    while queue.jobs:
+        job, kwargs = queue.jobs.pop(0)
         if job == "process_message":
-            await process_message({}, **kwargs)
+            await process_message({"queue": queue}, **kwargs)
+        elif job == "resume_after_approval":
+            await resume_after_approval({"queue": queue}, **kwargs)
     async with scoped_session(tenant_id=tenant.id) as session:
         replies = (
             (

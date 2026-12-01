@@ -59,8 +59,8 @@ incluye cada plan o el cupo de videos no requiere un deploy.
 ## Capturas reales
 
 Estas pantallas son del programa funcionando hoy en local (rama de la Fase 1, con el simulador).
-El asistente todavía contesta con un mensaje fijo: el agente con IA llega en el próximo paso de
-la Fase 1.
+El asistente ya responde con Claude cuando cargás `ANTHROPIC_API_KEY` en tu `.env`; sin clave,
+avisa al cliente y le pasa la charla a una persona (es lo que muestran estas capturas).
 
 **1. Entrás con tu email y te llega un link** (en local, a la bandeja de Mailpit).
 

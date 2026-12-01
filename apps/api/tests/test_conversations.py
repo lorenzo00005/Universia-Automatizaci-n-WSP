@@ -13,7 +13,9 @@ from app.core.db import scoped_session
 from app.domains.messaging.jobs import process_message
 from app.domains.messaging.service import OutsideServiceWindowError, send
 from app.models import Conversation, Message
+from tests import fake_llm as fake
 from tests.conftest import FakeQueue
+from tests.fake_llm import ScriptedLLM
 from tests.helpers import add_member, login, make_business_channel, make_tenant, make_user
 from tests.whatsapp_payloads import signed, text_msg, wrap
 
@@ -46,8 +48,9 @@ async def _incoming(client: AsyncClient, pnid: str, phone: str, text: str) -> No
 
 
 async def test_bot_replies_then_owner_takes_over(
-    client: AsyncClient, queue: FakeQueue, wa: RecordingAdapter
+    client: AsyncClient, queue: FakeQueue, wa: RecordingAdapter, llm: ScriptedLLM
 ) -> None:
+    llm.script(fake.route("saludo"), fake.text("¡Hola! ¿En qué te ayudo?"))
     tenant = await make_tenant()
     channel = await make_business_channel(tenant.id)
     owner = await make_user()
@@ -56,7 +59,7 @@ async def test_bot_replies_then_owner_takes_over(
 
     await _incoming(client, channel.external_id, "+5491155550001", "hola")
     _, kwargs = queue.jobs[-1]
-    assert await process_message({}, **kwargs) == "replied"
+    assert await process_message({"queue": queue}, **kwargs) == "replied"
     assert wa.sent[-1].to == "+5491155550001"
 
     convs = (await client.get(f"/tenants/{tenant.id}/conversations")).json()

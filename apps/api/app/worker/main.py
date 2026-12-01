@@ -1,4 +1,4 @@
-"""Worker de arq: procesa jobs lentos (emails hoy; LLM, STT, video y publicaciones después)."""
+"""Worker de arq: procesa jobs lentos (emails, respuestas del agente; STT y video después)."""
 
 from email.message import EmailMessage
 from typing import Any, ClassVar
@@ -9,7 +9,7 @@ from arq.connections import RedisSettings
 
 from app.core.config import get_settings
 from app.core.logging import configure_logging
-from app.domains.messaging.jobs import process_message
+from app.domains.messaging.jobs import process_message, resume_after_approval
 
 log = structlog.get_logger()
 
@@ -53,6 +53,6 @@ async def startup(ctx: dict[str, Any]) -> None:
 
 
 class WorkerSettings:
-    functions: ClassVar = [send_magic_link, process_message, ping]
+    functions: ClassVar = [send_magic_link, process_message, resume_after_approval, ping]
     on_startup = startup
     redis_settings = RedisSettings.from_dsn(get_settings().redis_url)

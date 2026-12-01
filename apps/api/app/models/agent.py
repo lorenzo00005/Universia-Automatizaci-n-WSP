@@ -48,6 +48,7 @@ class ApprovalStatus(StrEnum):
     EDITED = "edited"
     REJECTED = "rejected"
     EXPIRED = "expired"
+    EDITING = "editing"  # el dueño tocó "Editar" y estamos esperando su texto
 
 
 class Approval(IdMixin, TimestampMixin, TenantMixin, Base):

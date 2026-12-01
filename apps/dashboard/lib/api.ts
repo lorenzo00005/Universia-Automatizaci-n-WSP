@@ -72,4 +72,5 @@ export type ConversationSummary = {
   title: string;
   phone: string | null;
   last_message_at: string | null;
+  user_id: string | null;
 };

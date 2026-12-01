@@ -21,13 +21,17 @@ export default function SimulatorPage() {
   const [name, setName] = useState("Cliente de prueba");
   const [text, setText] = useState("");
   const [conversations, setConversations] = useState<Record<string, string>>({});
-  const [messages, setMessages] = useState<ChatMessage[]>([]);
-  const [status, setStatus] = useState<ConversationSummary["status"] | null>(null);
+  // Mensajes y estado guardados por conversación, para no mezclar chats al cambiar de modo.
+  const [chats, setChats] = useState<
+    Record<string, { messages: ChatMessage[]; status: ConversationSummary["status"] | null }>
+  >({});
   const [error, setError] = useState<string | null>(null);
   const bottom = useRef<HTMLDivElement>(null);
 
   const key = `${tenantId}:${mode}:${mode === "cliente" ? phone : "yo"}`;
   const conversationId = conversations[key];
+  const messages = (conversationId && chats[conversationId]?.messages) || [];
+  const status = (conversationId && chats[conversationId]?.status) || null;
 
   useEffect(() => {
     api<Me>("/auth/me")
@@ -40,14 +44,36 @@ export default function SimulatorPage() {
       });
   }, [router]);
 
+  // En "Soy del equipo" se abre directo tu chat con el asistente, aunque todavía no le hayas
+  // escrito: ahí llegan los pedidos de aprobación y los avisos de derivación.
+  useEffect(() => {
+    if (!me || !tenantId || mode !== "interno" || conversationId) return;
+    const timer = setInterval(() => {
+      api<ConversationSummary[]>(`/tenants/${tenantId}/conversations`)
+        .then((convs) => {
+          const mine = convs.find(
+            (c) => c.purpose === "internal" && c.channel_kind === "simulator" && c.user_id === me.id,
+          );
+          if (mine) setConversations((prev) => ({ ...prev, [key]: mine.id }));
+        })
+        .catch(() => {});
+    }, 1500);
+    return () => clearInterval(timer);
+  }, [me, tenantId, mode, conversationId, key]);
+
   const refresh = useCallback(async () => {
     if (!tenantId || !conversationId) return;
     const [msgs, convs] = await Promise.all([
       api<ChatMessage[]>(`/tenants/${tenantId}/conversations/${conversationId}/messages`),
       api<ConversationSummary[]>(`/tenants/${tenantId}/conversations`),
     ]);
-    setMessages(msgs);
-    setStatus(convs.find((c) => c.id === conversationId)?.status ?? null);
+    setChats((prev) => ({
+      ...prev,
+      [conversationId]: {
+        messages: msgs,
+        status: convs.find((c) => c.id === conversationId)?.status ?? null,
+      },
+    }));
   }, [tenantId, conversationId]);
 
   useEffect(() => {
