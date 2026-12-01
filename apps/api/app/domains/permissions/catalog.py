@@ -20,6 +20,7 @@ class Perm(StrEnum):
     INTEGRACIONES_EJECUTAR = "integraciones.ejecutar"
     APROBACIONES_DECIDIR = "aprobaciones.decidir"
     CONVERSACIONES_TOMAR = "conversaciones.tomar"
+    PLANTILLAS_GESTIONAR = "plantillas.gestionar"
     EQUIPO_GESTIONAR = "equipo.gestionar"
     AUDITORIA_VER = "auditoria.ver"
     FACTURACION_GESTIONAR = "facturacion.gestionar"

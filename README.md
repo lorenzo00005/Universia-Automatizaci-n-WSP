@@ -137,6 +137,20 @@ Después:
 3. Entrás al panel. El negocio de ejemplo "Peluquería Demo" también tiene a
    `duenio@example.com` (dueña) y `empleado@example.com` (empleado) para probar los permisos.
 
+#### Simulador de WhatsApp
+
+Con `duenio@example.com` (la dueña del negocio de ejemplo) entrá a **Simulador**:
+
+- **Soy un cliente:** escribís a la línea del negocio como un cliente, con el teléfono y el
+  nombre que quieras. Podés **tomar la conversación** para que el asistente deje de responder.
+- **Soy del equipo:** escribís vos a la línea del asistente.
+
+También desde la consola, sin worker:
+
+```bash
+docker compose run --rm migrate python -m app.simulator_cli --negocio negocio-demo "¿Abren el sábado?"
+```
+
 | Servicio | URL |
 | --- | --- |
 | Panel | http://localhost |

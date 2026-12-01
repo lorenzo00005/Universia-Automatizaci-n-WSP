@@ -2,7 +2,7 @@
 
 from enum import StrEnum
 
-from sqlalchemy import Boolean, String, UniqueConstraint
+from sqlalchemy import Boolean, Index, String, UniqueConstraint, text
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -25,7 +25,17 @@ class ChannelPurpose(StrEnum):
 
 class Channel(IdMixin, TimestampMixin, TenantMixin, Base):
     __tablename__ = "channels"
-    __table_args__ = (UniqueConstraint("kind", "external_id"),)
+    __table_args__ = (
+        UniqueConstraint("tenant_id", "kind", "external_id"),
+        # Un número de negocio pertenece a un solo tenant (ruteo del webhook).
+        Index(
+            "uq_channels_business_route",
+            "kind",
+            "external_id",
+            unique=True,
+            postgresql_where=text("purpose = 'business' AND kind <> 'simulator'"),
+        ),
+    )
 
     kind: Mapped[str] = mapped_column(String(20))
     purpose: Mapped[str] = mapped_column(String(20))

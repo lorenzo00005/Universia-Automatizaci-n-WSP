@@ -39,6 +39,25 @@ flowchart LR
   N8N -- callback --> API
 ```
 
+## Canales y simulador
+
+Todo canal implementa `ChannelAdapter` (`apps/api/app/channels/`): traduce sus mensajes a
+`InboundMessage` y sabe enviar un `OutboundMessage` (texto, botones, lista o plantilla). Hoy
+hay dos: WhatsApp Cloud API y el simulador. Instagram, email y webchat se suman igual.
+
+- **Ruteo:** la línea del negocio se encuentra por `phone_number_id` con la función
+  `route_channel` (SECURITY DEFINER), porque antes de saber el tenant RLS no deja ver nada.
+  La línea interna compartida se reconoce por `WHATSAPP_INTERNAL_PHONE_NUMBER_ID` y el
+  usuario, por su teléfono. Si está en varios negocios, se usa `users.active_tenant_id`.
+- **Idempotencia:** `messages` tiene único `(tenant_id, external_id)`; un reintento de Meta
+  no duplica ni vuelve a encolar.
+- **Ventana de 24 h:** cada mensaje entrante la renueva; fuera de ella `send` sólo acepta
+  plantillas (`OutsideServiceWindowError`).
+- **Handoff:** `POST /tenants/{id}/conversations/{cid}/takeover` pasa la charla a `human` y el
+  bot deja de encolarse; `release` la devuelve.
+- **Simulador:** canal `simulator` por tenant. Se usa desde el panel (`/simulador`), por API
+  (`POST /tenants/{id}/simulator/messages`) o por consola (`python -m app.simulator_cli`).
+
 ## Flujo de un mensaje entrante (Fase 1)
 
 El webhook responde 200 en menos de un segundo y todo lo lento pasa por la cola.

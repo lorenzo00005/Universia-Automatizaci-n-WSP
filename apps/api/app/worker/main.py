@@ -9,6 +9,7 @@ from arq.connections import RedisSettings
 
 from app.core.config import get_settings
 from app.core.logging import configure_logging
+from app.domains.messaging.jobs import process_message
 
 log = structlog.get_logger()
 
@@ -52,6 +53,6 @@ async def startup(ctx: dict[str, Any]) -> None:
 
 
 class WorkerSettings:
-    functions: ClassVar = [send_magic_link, ping]
+    functions: ClassVar = [send_magic_link, process_message, ping]
     on_startup = startup
     redis_settings = RedisSettings.from_dsn(get_settings().redis_url)

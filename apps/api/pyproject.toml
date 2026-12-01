@@ -46,7 +46,7 @@ select = ["E", "F", "I", "B", "UP", "ASYNC", "S", "SIM", "RUF"]
 ignore = ["S101", "B008", "RUF001", "RUF002", "RUF003"]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["S105", "S106", "S603", "ASYNC221", "ASYNC240"]
+"tests/**" = ["S105", "S106", "S107", "S603", "ASYNC221", "ASYNC240"]
 "alembic/**" = ["E501", "S608"]  # SQL armado sólo con constantes del repo
 
 [tool.mypy]

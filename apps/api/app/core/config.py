@@ -36,6 +36,14 @@ class Settings(BaseSettings):
     smtp_tls: bool = False
     email_from: str = "Universia <hola@example.com>"
 
+    # WhatsApp Cloud API (Meta). Vacíos en local: se usa el simulador.
+    meta_app_secret: str = ""
+    meta_verify_token: str = ""
+    meta_graph_version: str = "v21.0"
+    meta_graph_url: str = "https://graph.facebook.com"
+    # phone_number_id de nuestra línea interna compartida (ADR 0001).
+    whatsapp_internal_phone_number_id: str = ""
+
     sentry_dsn: str = ""
     log_level: str = "INFO"
 

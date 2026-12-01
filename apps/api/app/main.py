@@ -7,8 +7,11 @@ from app.core.config import get_settings
 from app.core.logging import configure_logging
 from app.domains.admin.router import router as admin_router
 from app.domains.auth.router import router as auth_router
+from app.domains.conversations.router import router as conversations_router
 from app.domains.health.router import router as health_router
+from app.domains.simulator.router import router as simulator_router
 from app.domains.tenants.router import router as tenants_router
+from app.domains.webhooks.router import router as webhooks_router
 
 
 def create_app() -> FastAPI:
@@ -21,6 +24,9 @@ def create_app() -> FastAPI:
     app.include_router(auth_router)
     app.include_router(admin_router)
     app.include_router(tenants_router)
+    app.include_router(conversations_router)
+    app.include_router(simulator_router)
+    app.include_router(webhooks_router)
     return app
 
 
