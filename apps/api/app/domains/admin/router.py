@@ -10,6 +10,7 @@ from sqlalchemy import func, select
 from app.core.db import set_context
 from app.core.deps import OperatorUser, SessionDep
 from app.domains.audit.service import record
+from app.domains.metrics.service import TenantMetrics, tenant_metrics
 from app.domains.permissions.catalog import ROLES
 from app.models import Membership, Plan, Subscription, Tenant, User
 from app.models.billing import SubscriptionStatus
@@ -201,3 +202,11 @@ async def add_member(
         input=body.model_dump(mode="json"),
     )
     return {"user_id": str(user.id)}
+
+
+@router.get("/tenants/{tenant_id}/metrics", response_model=TenantMetrics)
+async def admin_metrics(
+    tenant_id: uuid.UUID, _: OperatorUser, session: SessionDep, days: int = 30
+) -> TenantMetrics:
+    await set_context(session, operator=True)
+    return await tenant_metrics(session, tenant_id, max(1, min(days, 365)))

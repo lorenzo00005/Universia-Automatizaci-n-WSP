@@ -29,13 +29,15 @@ from app.agent.tools.conversaciones import hand_off
 from app.channels.media import MediaError, load_media
 from app.core.config import get_settings
 from app.core.queue import JobQueue
-from app.domains.approvals.service import handle_team_message
+from app.domains.approvals.service import handle_team_message, request_approval
 from app.domains.audit.service import record
 from app.domains.entitlements.service import Entitlements, period_start
 from app.domains.messaging.service import record_usage
+from app.domains.permissions.catalog import Perm
 from app.domains.permissions.service import effective_permissions, get_membership
 from app.models import AuditEvent, Channel, Contact, Conversation, Message, Tenant, UsageEvent, User
 from app.models.channels import ChannelPurpose
+from app.models.tenancy import TenantStatus
 
 log = structlog.get_logger()
 
@@ -350,6 +352,12 @@ async def run_turn(
     messages = await build_history(session, conv)
     if blocks and messages and messages[-1]["role"] == "user":
         messages[-1]["content"] = [*blocks, {"type": "text", "text": messages[-1]["content"]}]
+    if (
+        not client
+        and ctx.tenant.status == TenantStatus.ONBOARDING
+        and Perm.EQUIPO_GESTIONAR in ctx.permissions
+    ):
+        system_note = f"{prompts.ONBOARDING} {system_note}".strip()
     note = prompts.context_note(ctx.tenant, now, _who(ctx), system_note)
     if messages and messages[-1]["role"] == "user":
         messages.append({"role": "system", "content": note})
@@ -430,4 +438,25 @@ async def run_turn(
         reply = reply[:4000]
     if ctx.handed_off and outcome == "respondida":
         outcome = "derivada"
+    if (
+        client
+        and reply
+        and outcome == "respondida"
+        and ctx.tenant.training_mode
+        and message is not None
+    ):
+        # Modo entrenamiento: el dueño revisa cada respuesta antes de que salga.
+        approval = await request_approval(
+            session,
+            tenant_id=ctx.tenant_id,
+            channel_kind=ctx.channel.kind,
+            kind="respuesta",
+            summary=f"Le respondería a {_who(ctx)}:\n«{reply}»",
+            detail=f"Mensaje del cliente: «{_as_text(message)[:500]}»",
+            tool="modo_entrenamiento",
+            tool_input={"texto": reply},
+            conversation_id=conv.id,
+        )
+        ctx.approval_ids.append(approval.id)
+        return TurnResult(None, "en_revision", approval_ids=ctx.approval_ids)
     return TurnResult(reply, outcome, handed_off=ctx.handed_off, approval_ids=ctx.approval_ids)

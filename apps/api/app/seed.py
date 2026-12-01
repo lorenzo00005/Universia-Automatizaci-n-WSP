@@ -35,7 +35,19 @@ async def main() -> None:
             tenant = Tenant(
                 name="Peluquería Demo",
                 slug="negocio-demo",
-                profile={"rubro": "peluquería", "horarios": "Lun a Sáb de 9 a 19"},
+                # El negocio de ejemplo ya está configurado y responde solo; uno nuevo arranca
+                # en puesta en marcha y con modo entrenamiento.
+                status="active",
+                training_mode=False,
+                profile={
+                    "rubro": "peluquería",
+                    "horarios": "Lunes a sábado de 9 a 19",
+                    "direccion": "Av. Siempreviva 742",
+                    "servicios_y_precios": "Corte $8.000 · Color $20.000 · Peinado $10.000",
+                    "medios_de_pago": "Efectivo, transferencia y Mercado Pago",
+                    "politicas": "Los turnos se pueden cancelar hasta 24 h antes.",
+                    "tono": "Cercano y con buena onda",
+                },
             )
             session.add(tenant)
             await session.flush()

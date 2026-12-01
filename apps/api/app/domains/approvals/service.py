@@ -34,6 +34,7 @@ KINDS: dict[str, str] = {
     "gasto": "Gasto",
     "publicacion": "Publicación",
     "envio_masivo": "Envío masivo",
+    "respuesta": "Respuesta a un cliente (modo entrenamiento)",
     "otro": "Otro",
 }
 

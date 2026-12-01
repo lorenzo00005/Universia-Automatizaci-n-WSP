@@ -19,10 +19,20 @@ async def make_user(*, operator: bool = False, name: str = "Test") -> User:
 
 
 async def make_tenant(
-    plan: str = "base", status: str = "trial", grace_until: datetime | None = None
+    plan: str = "base",
+    status: str = "trial",
+    grace_until: datetime | None = None,
+    *,
+    training: bool = False,
+    tenant_status: str = "active",
 ) -> Tenant:
     async with scoped_session(operator=True) as s:
-        tenant = Tenant(name="Negocio de test", slug=unique("t"))
+        tenant = Tenant(
+            name="Negocio de test",
+            slug=unique("t"),
+            training_mode=training,
+            status=tenant_status,
+        )
         s.add(tenant)
         await s.flush()
         s.add(
