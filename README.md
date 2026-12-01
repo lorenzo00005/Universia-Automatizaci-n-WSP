@@ -44,7 +44,7 @@ negocio, y vos le hablás al asistente como a cualquier contacto: con texto, aud
 ## Planes
 
 <p align="center">
-  <img src="docs/img/planes.png" alt="Planes Base USD 50, Pro USD 100 e Ilimitado USD 200" width="100%">
+  <img src="docs/img/planes.png" alt="Planes Base, Pro e Ilimitado" width="100%">
 </p>
 
 Los planes y sus límites se configuran en la base de datos, no en el código: cambiar lo que
