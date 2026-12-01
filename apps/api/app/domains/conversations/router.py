@@ -38,6 +38,7 @@ class ConversationOut(BaseModel):
     phone: str | None
     last_message_at: datetime | None
     window_open_until: datetime | None
+    user_id: uuid.UUID | None = None  # en la línea interna: con quién es la charla
 
 
 class MessageOut(BaseModel):
@@ -121,6 +122,7 @@ async def list_conversations(access: Member, session: SessionDep) -> list[Conver
         out.append(
             ConversationOut(
                 id=conv.id,
+                user_id=conv.user_id,
                 purpose=channel.purpose,
                 channel_kind=channel.kind,
                 status=conv.status,
