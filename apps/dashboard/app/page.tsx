@@ -46,6 +46,11 @@ export default function Home() {
               <Button variant="outline">Simulador</Button>
             </Link>
           )}
+          {me.tenants.some((t) => t.permissions.includes("auditoria.ver")) && (
+            <Link href="/metricas">
+              <Button variant="outline">Métricas</Button>
+            </Link>
+          )}
           {me.is_operator && (
             <Link href="/admin">
               <Button variant="outline">Panel interno</Button>

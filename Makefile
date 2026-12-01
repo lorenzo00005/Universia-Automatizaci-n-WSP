@@ -3,7 +3,7 @@ COMPOSE = docker compose
 API = apps/api
 DASH = apps/dashboard
 
-.PHONY: help env dev down logs migrate seed test lint lint-api lint-dash typecheck key reset
+.PHONY: help env dev down logs migrate seed test lint lint-api lint-dash typecheck key reset evals
 
 help: ## Lista los comandos
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-10s %s\n", $$1, $$2}'
@@ -40,6 +40,10 @@ seed: ## Crea un operador y un negocio de ejemplo
 test: ## Tests de la API contra el Postgres del compose
 	$(COMPOSE) up -d --wait postgres redis
 	cd $(API) && uv run pytest
+
+evals: ## Evals del agente contra Claude real (usa ANTHROPIC_API_KEY del .env, cuesta centavos)
+	$(COMPOSE) up -d --wait postgres redis
+	cd $(API) && EVALS=1 uv run --env-file ../../.env pytest tests/evals -v -rf
 
 lint: lint-api lint-dash typecheck ## Lint y tipos de todo
 

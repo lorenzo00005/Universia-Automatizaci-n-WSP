@@ -138,6 +138,7 @@ en orden fijo; la fecha y quién escribe van en un mensaje de sistema al final.
 | guardar_tarea | equipo | tareas.gestionar |
 | ver_aprobaciones_pendientes, decidir_aprobacion | equipo | aprobaciones.decidir |
 | ver_conversaciones_derivadas, escribir_a_cliente | equipo | conversaciones.tomar |
+| terminar_configuracion, modo_entrenamiento | equipo | equipo.gestionar |
 
 ### Archivos y audios
 
@@ -152,6 +153,31 @@ queda en el mensaje y se mide en `usage_events` (`stt.segundos`).
 semanal o mensual. El worker corre `run_due_jobs` cada minuto: los recordatorios mandan un
 aviso y las recetas corren un turno del agente con las instrucciones guardadas y le mandan el
 resultado a quien la creó.
+
+### Puesta en marcha y modo entrenamiento
+
+Un negocio nuevo arranca en estado `onboarding`. Mientras tanto, cuando el dueño le escribe al
+asistente, el agente lo guía para cargar rubro, horarios, dirección, servicios y precios, medios
+de pago, políticas y tono (`actualizar_info_negocio`). `terminar_configuracion` exige al menos
+horarios y precios y pasa el negocio a `active`.
+
+Con `tenants.training_mode` activo (por WhatsApp con `modo_entrenamiento`, o el operador con
+`PATCH /admin/tenants/{id}`),
+ninguna respuesta a clientes sale sola: se crea una aprobación de tipo `respuesta` y el dueño
+la aprueba, la corrige (sale su versión, sin volver a llamar al modelo) o la descarta.
+
+### Métricas
+
+`GET /tenants/{id}/metrics?days=30` (permiso `auditoria.ver`) y su par en `/admin` devuelven
+mensajes, conversaciones, derivaciones, aprobaciones, turnos, gasto en LLM, minutos de audio,
+intenciones del ruteo y las preguntas que más se repiten. El panel las muestra en `/metricas`.
+
+### Evals
+
+`apps/api/tests/evals/casos.json` tiene 35 casos (clientes y equipo) con lo que el agente tiene
+que hacer y lo que no: herramientas que usa o no, palabras que debe o no debe decir y si deriva
+a una persona. `make evals` los corre contra Claude real con la clave del `.env` (unos centavos
+por corrida). La CI no llama al modelo: sólo valida que los casos estén bien armados.
 
 ## Aislamiento entre tenants
 

@@ -73,6 +73,16 @@ def context_note(tenant: Tenant, now: datetime, who: str, extra: str = "") -> st
     return " ".join(parts)
 
 
+ONBOARDING = (
+    "El negocio todavía se está configurando y te escribe alguien que puede hacerlo. "
+    "Guialo con una pregunta por vez para completar los datos que falten (rubro, horarios, "
+    "dirección, servicios y precios, medios de pago, políticas y el tono con el que querés "
+    "hablarles a los clientes). Guardá cada respuesta con actualizar_info_negocio y, cuando "
+    "esté todo o te diga que ya está, usá terminar_configuracion. Contale que la primera "
+    "semana vas a estar en modo entrenamiento: cada respuesta a clientes se la vas a mostrar "
+    "antes de mandarla."
+)
+
 ROUTER_SCHEMA: dict[str, Any] = {
     "type": "object",
     "properties": {

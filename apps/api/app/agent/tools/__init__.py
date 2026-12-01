@@ -5,6 +5,7 @@ from typing import Any
 from app.agent.tools import (
     agenda,
     aprobaciones,
+    configuracion,
     conocimiento,
     conversaciones,
     crm,
@@ -21,6 +22,7 @@ ALL_TOOLS: dict[str, Tool] = {
         agenda,
         aprobaciones,
         conocimiento,
+        configuracion,
         conversaciones,
         crm,
         finanzas,

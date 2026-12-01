@@ -33,6 +33,8 @@ os.environ["APP_ENV"] = "test"
 os.environ["META_APP_SECRET"] = "secreto-de-prueba"
 os.environ["META_VERIFY_TOKEN"] = "verificar-123"
 os.environ["WHATSAPP_INTERNAL_PHONE_NUMBER_ID"] = "pnid-interno"
+# Solo las evals (tests/evals, `make evals`) usan la clave real; se guarda antes de vaciarla.
+REAL_ANTHROPIC_API_KEY = os.environ.get("ANTHROPIC_API_KEY", "")
 # Los tests nunca llaman a la API real: usan el proveedor guionado de tests/fake_llm.py.
 os.environ["ANTHROPIC_API_KEY"] = ""
 os.environ["STT_MODEL"] = ""

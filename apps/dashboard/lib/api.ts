@@ -76,3 +76,22 @@ export type ConversationSummary = {
   last_message_at: string | null;
   user_id: string | null;
 };
+
+export type Count = { label: string; count: number };
+
+export type TenantMetrics = {
+  days: number;
+  inbound: number;
+  outbound: number;
+  conversations: number;
+  handoffs: number;
+  approvals_pending: number;
+  approvals_approved: number;
+  approvals_rejected: number;
+  appointments: number;
+  llm_cost_usd: string;
+  llm_tokens: number;
+  audio_minutes: string;
+  intents: Count[];
+  repeated_questions: Count[];
+};

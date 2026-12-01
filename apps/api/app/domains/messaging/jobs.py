@@ -12,6 +12,7 @@ from app.core.queue import JobQueue, get_queue
 from app.domains.approvals.service import outcome_text
 from app.domains.messaging.service import OutsideServiceWindowError, send
 from app.models import Approval, Conversation, Message
+from app.models.agent import ApprovalStatus
 from app.models.conversations import ConversationStatus
 
 log = structlog.get_logger()
@@ -31,6 +32,13 @@ async def _deliver(session: Any, conv: Conversation, result: TurnResult) -> str:
         log.warning("outside_service_window", conversation_id=str(conv.id))
         return "outside_window"
     return "replied"
+
+
+async def _deliver_training_reply(session: Any, conv: Conversation, approval: Approval) -> str:
+    if approval.status == ApprovalStatus.REJECTED:
+        return "descartada"
+    text = str(approval.tool_input.get("edicion") or approval.tool_input.get("texto") or "")
+    return await _deliver(session, conv, TurnResult(text or None, "entrenamiento"))
 
 
 async def process_message(ctx: dict[str, Any], tenant_id: str, message_id: str) -> str:
@@ -56,6 +64,9 @@ async def resume_after_approval(ctx: dict[str, Any], tenant_id: str, approval_id
         conv = await session.get(Conversation, approval.conversation_id)
         if conv is None or conv.status != ConversationStatus.BOT:
             return "skipped"
+        if approval.kind == "respuesta":
+            # Modo entrenamiento: se manda la respuesta tal cual la aprobó (o corrigió) el dueño.
+            return await _deliver_training_reply(session, conv, approval)
         result = await run_turn(
             session,
             conv,

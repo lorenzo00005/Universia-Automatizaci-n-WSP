@@ -2,12 +2,13 @@
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel
 from sqlalchemy import select
 
 from app.core.deps import SessionDep, TenantAccess, require_permission
 from app.domains.entitlements.service import Entitlements
+from app.domains.metrics.service import TenantMetrics, tenant_metrics
 from app.domains.permissions.catalog import Perm
 from app.models import AuditEvent, PlanFeature
 
@@ -84,3 +85,10 @@ async def audit(access: Auditor, session: SessionDep) -> list[AuditOut]:
         )
         for e in rows
     ]
+
+
+@router.get("/metrics", response_model=TenantMetrics)
+async def metrics(
+    access: Auditor, session: SessionDep, days: int = Query(default=30, ge=1, le=365)
+) -> TenantMetrics:
+    return await tenant_metrics(session, access.tenant_id, days)
